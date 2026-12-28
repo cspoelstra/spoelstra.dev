@@ -1,0 +1,71 @@
+@property --radius {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  touch-action: none;
+}
+
+.rain,
+.reveal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.reveal {
+  --radius: 0px;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.8);
+  color: #eafff0;
+  font-family: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace;
+  text-shadow: 0 0 18px rgb(0 255 90 / 0.8);
+  -webkit-mask-image: radial-gradient(circle var(--radius) at var(--x, 50%) var(--y, 50%), #000 35%, transparent);
+  mask-image: radial-gradient(circle var(--radius) at var(--x, 50%) var(--y, 50%), #000 35%, transparent);
+  transition: --radius 0.4s ease-out;
+}
+
+.reveal.lit {
+  --radius: clamp(150px, 22vw, 280px);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 5vw, 4rem);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+a {
+  color: inherit;
+}
+
+h1 a {
+  text-decoration: none;
+}
+
+.github {
+  position: absolute;
+  bottom: max(2rem, env(safe-area-inset-bottom));
+  left: 50%;
+  translate: -50% 0;
+  padding: 0.75rem 1.25rem;
+  font-size: 1.25rem;
+  text-underline-offset: 0.3em;
+}
+
+a:focus-visible {
+  outline: 2px solid #00ff5a;
+}
