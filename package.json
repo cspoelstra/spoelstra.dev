@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "build:wasm": "clang --target=wasm32 -O3 -mbulk-memory -nostdlib -Wall -Wextra -Wl,--no-entry -Wl,--strip-all -o src/life.wasm wasm/life.c",
+    "predev": "npm run build:wasm",
     "dev": "vite",
+    "prebuild": "npm run build:wasm",
     "build": "vite build",
     "preview": "vite preview"
   },
