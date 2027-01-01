@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
+    "build:wasm": "clang --target=wasm32 -O3 -mbulk-memory -nostdlib -Wall -Wextra -Wl,--no-entry -Wl,--strip-all -o src/life.wasm wasm/life.c",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview"
