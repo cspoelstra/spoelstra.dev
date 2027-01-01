@@ -1,52 +1,53 @@
-import { useEffect, useRef } from 'react'
-import MatrixRain from './MatrixRain.jsx'
+import { useEffect, useRef, useState } from 'react'
+import ColorPanel from './ColorPanel.jsx'
+import { loadColors, saveColors } from './colors.js'
+import Life from './Life.jsx'
 
 export default function App() {
-  const revealRef = useRef(null)
+  const controlsRef = useRef(null)
+  const [running, setRunning] = useState(
+    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
 
-  const revealAt = (x, y) => {
-    const el = revealRef.current
-    el.style.setProperty('--x', `${x}px`)
-    el.style.setProperty('--y', `${y}px`)
-    el.classList.add('lit')
-  }
-  const hide = () => revealRef.current.classList.remove('lit')
+  const [colors, setColors] = useState(loadColors)
+  const [showColors, setShowColors] = useState(false)
 
   useEffect(() => {
-    const onMove = (e) => revealAt(e.clientX, e.clientY)
-    // Touch pointers "leave" on every finger lift; keep the last spot lit for them.
-    const onLeave = (e) => e.pointerType === 'mouse' && hide()
-    const root = document.documentElement
+    document.documentElement.style.setProperty('--background', colors.background)
+    document.querySelector('meta[name="theme-color"]').content = colors.background
+  }, [colors])
 
-    window.addEventListener('pointermove', onMove)
-    window.addEventListener('pointerdown', onMove)
-    root.addEventListener('pointerleave', onLeave)
-    return () => {
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('pointerdown', onMove)
-      root.removeEventListener('pointerleave', onLeave)
-    }
-  }, [])
-
-  const onLinkFocus = (e) => {
-    if (!e.target.matches(':focus-visible')) return
-    const { left, top, width, height } = e.target.getBoundingClientRect()
-    revealAt(left + width / 2, top + height / 2)
+  const changeColors = (next) => {
+    setColors(next)
+    saveColors(next)
   }
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.code !== 'Space' || e.repeat || e.target.closest('button, input')) return
+      e.preventDefault()
+      setRunning((value) => !value)
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
 
   return (
     <>
-      <MatrixRain />
-      <main ref={revealRef} className="reveal">
-        <h1>
-          <a href="mailto:contact@spoelstra.dev" onFocus={onLinkFocus} onBlur={hide}>
-            Chris Spoelstra
-          </a>
-        </h1>
-        <a className="github" href="https://github.com/cspoelstra" onFocus={onLinkFocus} onBlur={hide}>
-          Github
-        </a>
-      </main>
+      <Life running={running} colors={colors} controlsRef={controlsRef} />
+      {showColors && <ColorPanel colors={colors} onChange={changeColors} />}
+      <div className="controls" role="group" aria-label="Game of life">
+        <button onClick={() => setRunning(!running)}>{running ? 'Pause' : 'Play'}</button>
+        <button onClick={() => controlsRef.current?.randomize()}>Random</button>
+        <button onClick={() => controlsRef.current?.clear()}>Clear</button>
+        <button
+          aria-expanded={showColors}
+          aria-controls="colors"
+          onClick={() => setShowColors(!showColors)}
+        >
+          Colors
+        </button>
+      </div>
     </>
   )
 }
