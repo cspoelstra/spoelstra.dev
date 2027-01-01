@@ -3,7 +3,6 @@ import initLife from './life.wasm?init'
 
 const CELL = 10
 const STEP_MS = 1000 / 15
-const SPRINKLE_EVERY = 60
 
 const toBgr = (hex) => {
   const rgb = parseInt(hex.slice(1), 16)
@@ -35,11 +34,8 @@ export default function Life({ running, colors, controlsRef }) {
       if (signal.aborted) return
 
       let last = 0
-      let generation = 0
       let dirty = true
       let stroke = null
-      // Only an untouched random board gets topped up; drawings are left alone.
-      let sprinkling = true
 
       const resize = () => {
         canvas.width = Math.min(Math.ceil(window.innerWidth / CELL), life.max_width())
@@ -52,13 +48,11 @@ export default function Life({ running, colors, controlsRef }) {
 
       const randomize = () => {
         life.randomize()
-        sprinkling = true
         dirty = true
       }
 
       const clear = () => {
         life.clear()
-        sprinkling = false
         dirty = true
       }
 
@@ -82,7 +76,6 @@ export default function Life({ running, colors, controlsRef }) {
         const [x, y] = cellAt(e)
         const erase = !runningRef.current && life.get(x, y)
         stroke = { id: e.pointerId, x, y, alive: erase ? 0 : 1 }
-        sprinkling = false
         drawTo(x, y)
       }
       const onMove = (e) => {
@@ -99,7 +92,6 @@ export default function Life({ running, colors, controlsRef }) {
         if (runningRef.current && !stroke && now - last >= STEP_MS - 2) {
           last = now
           life.step()
-          if (sprinkling && ++generation % SPRINKLE_EVERY === 0) life.sprinkle()
           dirty = true
         }
         if (!dirty) return

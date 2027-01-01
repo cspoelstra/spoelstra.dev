@@ -50,18 +50,9 @@ void EXPORT(clear)(void) {
 
 void EXPORT(randomize)(void) {
   for (int i = 0; i < MAX_W * MAX_H; i++) {
-    cells[i] = (random_u32() >> 16) % 100 < 22;
+    cells[i] = random_u32() % 100 < 15;
     glow[i] = cells[i] ? GLOW_BORN : 0;
   }
-}
-
-// Drops a small random soup somewhere, to keep a settled board moving.
-void EXPORT(sprinkle)(void) {
-  enum { SIZE = 8 };
-  int left = random_u32() % width, top = random_u32() % height;
-  for (int y = 0; y < SIZE; y++)
-    for (int x = 0; x < SIZE; x++)
-      if (random_u32() >> 31) set_cell((left + x) % width, (top + y) % height, 1);
 }
 
 int EXPORT(get)(int x, int y) {
